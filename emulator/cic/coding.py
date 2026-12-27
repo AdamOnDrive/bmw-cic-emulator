@@ -18,6 +18,7 @@ import os
 import paths
 
 MODEL = os.path.join(paths.FW_TOOLS, 'cafd', 'params-f9-006-008-004.json')
+MORE = os.path.join(paths.FW_TOOLS, 'cafd', 'params-codingtool.json')      # 14 features only the car's codingtool knows
 # The feature blocks HmiMain reads.  APIX_CID is HmiMain's open name; the car ships APIX, not APIX_CID (coding-review G4).
 BLOCKS = ('HMI', 'ExBox', 'Audio_System', 'Telefon_Telematik_Online', 'System_Adjustment', 'APIX')
 
@@ -37,9 +38,9 @@ def ctz(m: int) -> int:
 
 
 def load_model() -> list[dict]:
-    """every codable feature from HmiMain's table, in file order (block, then first byte, then mask).  A setting it has no name for
+    """every codable feature, from HmiMain's table and codingtool's, in file order (block, then first byte, then mask).  A setting it has no name for
     ('-') is "aktiv": all 402 of them have that name in the car's codingtool"""
-    feats = [f for f in json.load(open(MODEL))['features'] if f.get('block') in BLOCKS]
+    feats = [f for p in (MODEL, MORE) for f in json.load(open(p))['features'] if f.get('block') in BLOCKS]
     for f in feats:
         f['values'] = [dict(v, alias='aktiv' if v['alias'] == '-' else v['alias']) for v in f['values']]
     return sorted(feats, key=lambda f: (BLOCKS.index(f['block']), f['offset'], f['mask']))

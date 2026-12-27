@@ -19,7 +19,7 @@ def run(t: Test) -> int:
         t.C('all six Cod_Master files read over FTP', sorted(files) == sorted(coding.BLOCKS), '%d read' % len(files))
 
         rows = coding.decode(files)
-        t.C('the whole feature table decodes', len(rows) == 628, '%d features' % len(rows))
+        t.C('the whole feature table decodes', len(rows) == 642, '%d features' % len(rows))
 
         by = {r['name']: r for r in rows}
         rh = by.get('REMOTE_HMI')     # HMI block: the f13-us profile codes it active so the HMI loads plugins

@@ -526,3 +526,5 @@ Run from RAM, owner present; 1280x480, each figure includes the flip (15 to 16 m
 - **PROVEN (disassembly):** the main process (`CicHighEceUsaRoot`/`Second`, one program) never reads `Coding/Signature` or `CPS`; a stale signature cannot make it act at a start of the unit.
 - Every coding command needs `--target car` or `--target emu:NAME`; there is no default (user).
 - **Gate G3 (user, 2026-12-27):** coding may be written on the car with `cic car coding`; the code no longer treats the car differently, except that the user confirms at a terminal and the change is noted in `CIC-CHANGES.md`.
+- 14 more features of the six files, known to `codingtool` and not to HmiMain (`firmware/tools/cafd/params-codingtool.json`), are read and set too: 642 in all. With them every bit of the car's six files has a name or is marked unused. Whether changing one shows on the screen is UNTESTED.
+- **Other control units (open, later at the car):** their coding is not in the CIC. First step: a read-only scan through the gateway that lists the units and backs up their coding. Names of their options: none yet, the CAFD files of PSdZ are encrypted.
