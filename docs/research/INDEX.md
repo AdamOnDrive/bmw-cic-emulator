@@ -40,6 +40,7 @@ a logged test, it goes in a domain document, labelled.
 |---|---|---|---|
 | `HUD.md` | 1000 | head-up display: widget terminal 0x82, cluster lists 0xCA, settings, all car tests. **Start with `../hud.md`** (rules, commands, how to draw) | the record behind `../hud.md` |
 | `CIC-VEHICLE-NETWORK-REVIEW.md` | 1390 | MOST/FBlock, CAN-via-IOC, cluster/HUD, coding layer | working with the vehicle bus |
+| `CODING-WRITE-PATH.md` | 237 | where coding lives (EEPROM behind the IOC, not flash), why `codingtool` cannot write it and how `cic car coding` does, whether a bad coding state is recoverable, the safe write primitive, the fake-eeprom rehearsal plan | writing coding, or judging a coding-change risk |
 | `NATIVE-API-RECOVERY.md` | 1031 | the native service-client map: what replaces each HmiMain address; everything refuted | asking "can we do X without HmiMain" |
 | `GF-API-PROTOTYPES.md` | 1027 | 40 recovered `gf_vcap`/`gf_layer` prototypes, `lmgrSetOpacity`, the blacklist, 24+4 verified live declarations | calling `libgf` / the layermanager client correctly |
 | `VCAP-STRUCT-VALIDATION.md` | 603 | video-capture object layout, source-value mapping, driver analysis | touching video input select |
@@ -106,6 +107,7 @@ fact an existing one already owns.**
 | "Is this library worth using?" | `LIBRARY-INVENTORY.md` + `SYMBOL-USAGE-AUDIT.md` |
 | "What ships on this unit?" | `CIC-DUMP-FORENSIC-REVIEW.md` |
 | "MOST / CAN / coding" | `CIC-VEHICLE-NETWORK-REVIEW.md` |
+| "How is coding written, and is a bad coding state recoverable?" | `CODING-WRITE-PATH.md` |
 | "CAN frames as a third party saw them" | `CIC-THIRD-PARTY-ARTIFACTS.md` §6 |
 | "Vehicle data fields" | `MODEL-NAMESPACE.md` |
 | "What is left to do?" | `LEDGER.md` |
