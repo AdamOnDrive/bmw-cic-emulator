@@ -453,6 +453,9 @@ def write_coding(u: 'Unit', old: dict, new: dict):
     said = said.group() if said else ''
     if said == 'CODEWRITE ok %d' % len(todo):
         return
+    if u.emu and 'cannot read' in said:                              # its fake EEPROM does not know "Invalidate Cache"
+        raise SystemExit('The coding was NOT changed: this unit was started from an image that cannot save coding yet.  Quit it, rebuild its image '
+                         '(cic image build --profile PROFILE, with --enable-apps if you run it with that) and start it again.')
     raise SystemExit('The coding was NOT changed.  The unit said: %s' % said if 'refused' in said else
                      'Writing the coding did not finish: some of the %d bytes may have changed.  Look with `cic car coding read` before you restart '
                      'the unit.  The unit said: %s' % (len(todo), said or ('nothing' if done else 'no answer')))

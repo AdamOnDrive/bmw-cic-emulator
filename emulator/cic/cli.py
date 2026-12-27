@@ -32,7 +32,7 @@ shadow_app = typer.Typer(help='Shadow mode sessions (cic run --shadow records th
 usb_app = typer.Typer(help='The USB dump stick, the FALLBACK when ssh (cic car dump) is not possible: the car stores and runs the stick script from /mnt/HBpersistence (a flash write by the car).', no_args_is_help=True)
 fw_app = typer.Typer(help='Firmware: profiles made from a dump of your car.', no_args_is_help=True)
 car_app = typer.Typer(help='A REAL car: install the app platform and apps, ssh, dump, rescue.  These commands talk to the connected CIC and can change it.', no_args_is_help=True)
-car_coding_app = typer.Typer(help='Coding: look at the unit\'s live coding by feature name and change it.')
+car_coding_app = typer.Typer()
 car_app.add_typer(car_coding_app, name='coding')
 app.add_typer(car_app, name='car')
 app.add_typer(ctl_app, name='ctl')
@@ -330,15 +330,19 @@ CODING_TARGET = typer.Option('--target', metavar='car|emu:NAME', help='the unit 
 
 @car_coding_app.callback(invoke_without_command=True)
 def car_coding(ctx: typer.Context, target: Annotated[Optional[str], CODING_TARGET] = None):
-    """Coding: look at a unit's live coding by feature name and change it.  Always with --target: nothing is reached without it.
+    """Look at a unit's coding and change it: interactive with only --target.
 
-    Without a command: an interactive session that reads and writes.  Type to search, enter shows the values of a feature, ctrl+s
-    shows the changes and saves them."""
+    cic car coding --target car          opens the interactive session on the car
+
+    cic car coding --target emu:NAME     the same on a running emulated unit
+
+    In it: type to search, enter shows the values of a feature, ctrl+s shows the changes and saves them, esc leaves.  The commands
+    below do one thing and end."""
     if ctx.invoked_subcommand is not None:
         if target:
             raise typer.BadParameter('put --target after `%s`' % ctx.invoked_subcommand)
     elif not target:
-        raise typer.BadParameter('name the unit: --target car, or --target emu:NAME.  Nothing was reached.')
+        raise typer.BadParameter('to open the interactive session name the unit: cic car coding --target car, or --target emu:NAME.  Nothing was reached.')
     else:
         _car('coding_session', target)
 
