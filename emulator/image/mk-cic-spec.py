@@ -38,13 +38,27 @@ def main():
     s = json.load(open(os.path.join(paths.IMAGE_BASE, 'cic.json')))
     efs, rw = profile_inputs()
     keep = []
+    rw_vehicle = None
+    if rw and os.path.isdir(rw):
+        for fn in sorted(os.listdir(rw)):
+            if fn.startswith('ResDB.vehicle-'):
+                rw_vehicle = fn
+                break
     for f in s['files']:
         if f['src'].startswith('@EFS@/'):
             f['src'] = os.path.join(efs, f['src'][len('@EFS@/'):])
         elif f['src'].startswith('@HMIRW@/'):
             if not rw or not os.path.isfile(os.path.join(rw, f['src'][len('@HMIRW@/'):])): continue
             f['src'] = os.path.join(rw, f['src'][len('@HMIRW@/'):])
+        elif f['path'] == 'mnt/hbdata/hmi/res/ResDB.vehicle-argb8888-f13' and rw_vehicle:
+            chassis = rw_vehicle.split('-')[1]
+            cand = os.path.join(paths.profile_dir(paths.PROFILE), 'seed/hbdata/hmi/res/ResDB.vehicle-argb8888-' + chassis)
+            if os.path.isfile(cand):
+                f['path'] = 'mnt/hbdata/hmi/res/ResDB.vehicle-argb8888-' + chassis
+                f['src'] = cand
         keep.append(f)
+    if rw_vehicle and not any(x['path'] == 'etc/hmirw/' + rw_vehicle for x in keep):
+        keep.append({'path': 'etc/hmirw/' + rw_vehicle, 'src': os.path.join(rw, rw_vehicle), 'mode': '0o644'})
     s['files'] = keep
     for f in s['files']:
         if f['src'].startswith('@CODING@/'):

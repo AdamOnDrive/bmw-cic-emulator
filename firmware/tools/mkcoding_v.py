@@ -15,13 +15,37 @@ LO = [p for p in (struct.unpack_from('<8I', d, phoff + i * 32) for i in range(n)
 def v2o(v):
     for t, o, va, pa, fs, ms, fl, al in LO:
         if va <= v < va + fs: return o + v - va
+def o2v(off):
+    for t, o, va, pa, fs, ms, fl, al in LO:
+        if o <= off < o + fs: return va + off - o
 def cstr(v):
     o = v2o(v)
     if o is None: return None
-    return d[o:d.index(b'\0', o)].decode('latin1')
+    end = d.find(b'\0', o, o + 160)
+    if end < 0: return None
+    return d[o:end].decode('latin1')
 def ent(a): return struct.unpack_from('<9I', d, v2o(a))
 def ok(w): return 0x9000000 < w[0] < 0x9300000 and 0x9000000 < w[5] < 0x9300000 and cstr(w[0]) and cstr(w[5]) and cstr(w[5]).startswith('va_')
-START = 0x91bca70; END = 0x91ce194
+def find_table():
+    p_bau = d.find(b'\0BAUREIHE\0')
+    if p_bau >= 0:
+        va_bau = o2v(p_bau + 1)
+        if va_bau:
+            pat = struct.pack('<I', va_bau)
+            pos = 0
+            while True:
+                pos = d.find(pat, pos)
+                if pos < 0: break
+                va = o2v(pos)
+                if va and ok(struct.unpack_from('<9I', d, pos)):
+                    s, e = va, va + 36
+                    while v2o(s - 36) is not None and ok(ent(s - 36)): s -= 36
+                    while v2o(e) is not None and ok(ent(e)): e += 36
+                    if (e - s) // 36 > 100:
+                        return s, e
+                pos += 4
+    return 0x91bca70, 0x91ce194
+START, END = find_table()
 BLK = {0x3000: 'HMI', 0x3001: 'ExBox', 0x3002: 'Audio_System', 0x3003: 'Telefon_Telematik_Online', 0x3004: 'System_Adjustment', 0x3005: 'APIX'}
 SIZES = {'APIX': 100, 'APIX_CID': 100, 'Audio_System': 120, 'CAF_ID': 8, 'ExBox': 120, 'HMI': 120, 'System_Adjustment': 100, 'Telefon_Telematik_Online': 80}
 feats = collections.OrderedDict()
