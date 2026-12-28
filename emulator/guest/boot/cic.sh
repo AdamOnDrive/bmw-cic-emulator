@@ -22,11 +22,11 @@ if [ -n "$CIC_UNIT" ]; then
     echo UNIT-START
     [ -e /dev/pipe ] || { /sbin/pipe & /usr/bin/waitfor /dev/pipe 5; }    # car: starter process (pipe manager), needed by ksh $(...) and |
     # ---- 1. flash: the car's four flash file systems (/mnt/equalizing, /mnt/EFS_RO, /mnt/HBpersistence, /mnt/logistics; byte copies
-    # of the car's partitions 1/3/5/6) in QEMU's two host-backed NV windows (EFS_RO at 0x06000000, the other three at 0x05000000;
+    # of the car's partitions 1/3/5/6) in QEMU's two host-backed NV windows (EFS_RO in area 0, the other three at 0x05000000;
     # 256 KiB units) under devf-ram as arrays 9 and 10 (/dev/fs9*, /dev/fsa*: never /dev/fs0*); devf mounts them by their stored
     # names.  EFS_RO is then made read-only (car state: writes need mount -uw / mount -ur).  The IFS's /mnt/EFS_RO (HMI ro data)
     # stays visible underneath (union).
-    /sbin/devf-ram -i9 -s0x06000000,32m,,,256k &        # EFS_RO window (devf-ram: one power-of-two chip per array)
+    /sbin/devf-ram -i9 -s0x20000000,64m,,,256k &        # EFS_RO window (devf-ram: one power-of-two chip per array); area 0 by its mirror, devf-ram takes address 0 for none
     /sbin/devf-ram -i10 -s0x05000000,16m,,,256k &       # equalizing + HBpersistence + logistics window
     /usr/bin/waitfor /dev/fs9p0 20 && echo UNIT-FLASH-UP || echo UNIT-FLASH-NODEV
     i=0; while [ $i -lt 40 ]; do /bin/mount | /mnt/EFS_RO/opt/bin/grep -q " on /mnt/logistics " && /bin/mount | /mnt/EFS_RO/opt/bin/grep -q " on /mnt/EFS_RO " && break; /mnt/EFS_RO/bin/sleep 1; i=$((i+1)); done

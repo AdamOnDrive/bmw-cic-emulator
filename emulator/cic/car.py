@@ -115,7 +115,7 @@ class Unit:
 
     def answers(self, port_key: str, secs: float = 20) -> bytes:
         """the first bytes a service sends (nc, as connect.py: a port check alone succeeds on an emulated unit's forwards)"""
-        p = subprocess.Popen([self.c.NC, '-G', '5', self.tc['CIC_HOST'], str(self.tc[port_key])], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        p = subprocess.Popen(self.c.nc_argv(self.tc['CIC_HOST'], self.tc[port_key], 5), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         try:
             return os.read(p.stdout.fileno(), 256) if select.select([p.stdout], [], [], secs)[0] else b''
         finally:
