@@ -132,9 +132,14 @@ echo M4-LM-RC=$?
 /usr/bin/waitfor /dev/name/local/mtp00-in 10
 echo M4-MTP-UP
 /sbin/devf-ram -i0 -s0,12m &      # -i0: array 0 even when an emulated unit's flash arrays (fs9, fsa) exist
-/usr/bin/waitfor /dev/fs0p0 10
-/usr/bin/flashctl -p /dev/fs0p0 -e -f -n /hbp -m
-echo M4-RAMFS-RC=$?
+HBP_DEV=
+i=0; while [ $i -lt 20 ]; do
+    if [ -e /dev/fs0p0 ]; then HBP_DEV=/dev/fs0p0; break; fi
+    if [ -e /dev/fs1p0 ]; then HBP_DEV=/dev/fs1p0; break; fi
+    /mnt/EFS_RO/bin/sleep 1; i=$((i+1))
+done
+/usr/bin/flashctl -p ${HBP_DEV:-/dev/fs0p0} -e -f -n /hbp -m
+echo M4-RAMFS-RC=$? HBP_DEV=${HBP_DEV:-none}
 /bin/mkdir /hbp/rw /hbp/rw/RHMI-Cache /hbp/coding
 /bin/cp /etc/coding/* /hbp/coding/
 /bin/cp -R /etc/hmirw/. /hbp/rw/ && echo M4-RW-SEEDED
